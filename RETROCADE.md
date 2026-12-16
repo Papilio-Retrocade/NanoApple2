@@ -50,7 +50,8 @@ Notes:
 - The core loads `.nib` disk images only (see README); convert .dsk with dsk2nib.
 - The network keyboard's ASCII table is C64-oriented (some symbols map to C64 key positions);
   letters, digits and Return are right for the Apple.
-- Not yet tested: USB/Bluetooth keyboard and gamepad, mouse, HDD (.hdv), Mockingboard audio,
+- USB keyboard works (Companion in USB Host mode), including after a reboot from flash.
+- Not yet tested: Bluetooth keyboard, gamepads, mouse, HDD (.hdv), Mockingboard audio,
   writing to disks, a cold power-up from flash.
 
 ## Games on the SD card
@@ -64,8 +65,8 @@ byte-identical on `dos33/dos33master.dsk`) and uploads each image to `/roms/` wi
 FPGA-Companion's `/rom-load?...&insert=0`. Then pick it in the OSD: Storage, Disk 0.
 `.po` (ProDOS order) and `.woz` images are not supported.
 
-Tested (Dec 16, core running from SPI flash): Karateka boots to the game screen and Oregon Trail
-Disk 1 boots to its main menu and takes menu choices from the network keyboard. After inserting a
+Tested (Dec 16, core running from SPI flash): Oregon Trail Disk 1 boots and is playable, with the
+network keyboard and with a USB keyboard (Companion in USB Host mode). After inserting a
 new disk, use OSD > Cold Reset, or `PR#6` at a `]` prompt.
 
 ## Open items
