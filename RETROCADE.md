@@ -30,25 +30,23 @@ Build 1 (`9666f77`): 47% logic, no negative slack, clk28 Fmax 73 MHz.
 
 ## Board status (Dec 16 2026)
 
-- **Works:** loaded into SRAM over WiFi, the HDMI output shows the "Apple //e" banner
-  (ROM, video and the 16 bit SDRAM work).
-- **Blocker: FPGA-Companion v2.2.8 crashes with this core.** The core reports core ID 0 and
-  carries its OSD menu as XML (`src/misc/apple2_xml.hex`, served by `sysctrl.v`). Papilio's
-  Companion v2.2.8 cannot read a menu from the core: with core ID 0 and no `/config.xml` on the SD
-  card, `menu_init()` uses the legacy menu, `core_get_forms()`/`core_get_variables()` return NULL,
-  and `menu.forms[...]`/`menu.vars[i]` dereference NULL, so the ESP32 panics about 7 s after
-  every boot (`reset_reason=4 (PANIC)`), before its recovery server answers.
-  Also `core_map_key()` returns 0 for unknown cores, so the keyboard would be dead too.
-- MiSTle's FPGA-Companion (e.g. `fe86adb`) has what is missing: `sys_get_config()`
-  (`SPI_SYS_READ_CFG`, gzip via `puff.c`) with a fallback in `main.c`, raw HID key codes, and
-  no legacy-menu crash.
-- **Recovery:** power-cycle the board (the FPGA reloads its flash core). Loading this core to
-  SRAM only; nothing was written to flash.
+**Working** with FPGA-Companion branch `feature/core-xml-menu` (Papilio-Retrocade/FPGA-Companion,
+`9c1b346` + `fdc6c95`, firmware `v2.2.8-2-gfdc6c95`):
 
-## Next steps (options)
+- HDMI picture, the core's own OSD menu ("Nano Apple IIe": System, Storage, Settings), read from
+  the core's `apple2_xml.hex`.
+- Disk II: `dos33master.nib` (from `dos33/`) in Disk 0 boots DOS 3.3; `CATALOG` lists the disk.
+- Keyboard: raw HID key passthrough (tested with the network keyboard: Return, letters, digits).
+- The C64 core still works on the same firmware (built-in menu, keyboard).
 
-1. Port MiSTle's "menu XML from the core" + raw keyboard path into Papilio FPGA-Companion,
-   and guard `menu_init()` against NULL forms (fixes this crash for any unknown core).
-2. Quicker test without firmware changes: an Apple II `config.xml` on the SD card root
-   (Companion v2.2.8 reads `/config.xml` for core ID 0; not yet checked that its XML parser accepts
-   `src/misc/apple2.xml`); the keyboard still needs a Companion change.
+Companion v2.2.8 does **not** work with this core: it has no menu-from-core support, so with core
+ID 0 `menu_init()` dereferenced NULL forms and the ESP32 panicked about 7 s after every boot; its
+keymap also sent no keys to unknown cores, and its 512-byte copier-header check cut the first 512
+bytes off every .nib image (232960 bytes = 35 tracks * 6656). All three are fixed on that branch.
+
+Notes:
+- The core loads `.nib` disk images only (see README); convert .dsk with dsk2nib.
+- The network keyboard's ASCII table is C64-oriented (some symbols map to C64 key positions);
+  letters, digits and Return are right for the Apple.
+- Not yet tested: USB/Bluetooth keyboard and gamepad, mouse, HDD (.hdv), Mockingboard audio,
+  writing to disks, flashing this core to the FPGA's flash (tested in SRAM only).
