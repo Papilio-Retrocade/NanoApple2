@@ -38,6 +38,8 @@ Build 1 (`9666f77`): 47% logic, no negative slack, clk28 Fmax 73 MHz.
 - Disk II: `dos33master.nib` (from `dos33/`) in Disk 0 boots DOS 3.3; `CATALOG` lists the disk.
 - Keyboard: raw HID key passthrough (tested with the network keyboard: Return, letters, digits).
 - The C64 core still works on the same firmware (built-in menu, keyboard).
+- **SPI flash:** written to the FPGA's flash over WiFi (`flash_device_ota`, fpga_target flash,
+  907418 bytes); the FPGA reconfigured from flash, Companion read the menu, DOS 3.3 boots.
 
 Companion v2.2.8 does **not** work with this core: it has no menu-from-core support, so with core
 ID 0 `menu_init()` dereferenced NULL forms and the ESP32 panicked about 7 s after every boot; its
@@ -49,4 +51,20 @@ Notes:
 - The network keyboard's ASCII table is C64-oriented (some symbols map to C64 key positions);
   letters, digits and Return are right for the Apple.
 - Not yet tested: USB/Bluetooth keyboard and gamepad, mouse, HDD (.hdv), Mockingboard audio,
-  writing to disks, flashing this core to the FPGA's flash (tested in SRAM only).
+  writing to disks, a cold power-up from flash.
+
+## Games on the SD card
+
+```
+python scripts/games_to_sd.py <board-ip> <folder with .dsk/.nib files>
+```
+
+Converts DOS-order `.dsk` to `.nib` (`scripts/dsk2nib.py`, a Python port of `disk2nib/dsk2nib.c`,
+byte-identical on `dos33/dos33master.dsk`) and uploads each image to `/roms/` with
+FPGA-Companion's `/rom-load?...&insert=0`. Then pick it in the OSD: Storage, Disk 0.
+`.po` (ProDOS order) and `.woz` images are not supported.
+
+## Open items
+
+- The first word typed after a boot landed about 20 columns right of the `]` prompt twice
+  (the command still ran); later lines were fine. Not explained yet.
