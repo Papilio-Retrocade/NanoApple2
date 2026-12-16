@@ -64,6 +64,10 @@ byte-identical on `dos33/dos33master.dsk`) and uploads each image to `/roms/` wi
 FPGA-Companion's `/rom-load?...&insert=0`. Then pick it in the OSD: Storage, Disk 0.
 `.po` (ProDOS order) and `.woz` images are not supported.
 
+Tested (Dec 16, core running from SPI flash): Karateka boots to the game screen and Oregon Trail
+Disk 1 boots to its main menu and takes menu choices from the network keyboard. After inserting a
+new disk, use OSD > Cold Reset, or `PR#6` at a `]` prompt.
+
 ## Open items
 
 - The first word typed after a boot landed about 20 columns right of the `]` prompt twice
