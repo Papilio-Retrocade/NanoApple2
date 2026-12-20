@@ -73,3 +73,6 @@ new disk, use OSD > Cold Reset, or `PR#6` at a `]` prompt.
 
 - The first word typed after a boot landed about 20 columns right of the `]` prompt twice
   (the command still ran); later lines were fine. Not explained yet.
+- The Nano 20K top's DualShock gamepad ports (`ds_*`, `ds2_*`) were removed in this port. The Retrocade
+  could wire a DualShock to the PMOD instead; that needs free PMOD pins next to the ESP32 SPI link and
+  a pin assignment in `nanoapple2.cst`. Not done yet (noted from the episode 4 review, Dec 16 2026).
